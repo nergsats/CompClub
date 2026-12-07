@@ -1,0 +1,122 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CompClub — Киберспортивный клуб{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="text-slate-100 font-sans antialiased">
+
+<nav class="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-wrap min-h-16 py-2 items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-3 sm:gap-6">
+                <a href="{% url 'club:index' %}" class="flex items-center gap-2.5 font-bold text-xl tracking-tight">
+                    <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-400 to-cyan-500 text-slate-950 font-black">CC</span>
+                    <span class="bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent">CompClub</span>
+                </a>
+                <div class="flex flex-wrap items-center gap-1 text-sm font-medium">
+                    <a href="{% url 'club:index' %}" class="px-3 py-1.5 rounded-lg hover:bg-slate-800/70 transition {% if request.resolver_match.url_name == 'index' %}bg-slate-800 text-emerald-400{% else %}text-slate-300{% endif %}">
+                        Карта зала
+                    </a>
+                    {% if user_role == 'client' %}
+                        <a href="{% url 'club:cabinet' %}" class="px-3 py-1.5 rounded-lg hover:bg-slate-800/70 transition {% if request.resolver_match.url_name == 'cabinet' %}bg-slate-800 text-emerald-400{% else %}text-slate-300{% endif %}">
+                            Личный кабинет
+                        </a>
+                    {% endif %}
+                    {% if user_role == 'admin' or user_role == 'owner' %}
+                        <a href="{% url 'club:admin_panel' %}" class="px-3 py-1.5 rounded-lg hover:bg-slate-800/70 transition {% if request.resolver_match.url_name == 'admin_panel' %}bg-slate-800 text-amber-400{% else %}text-slate-300{% endif %}">
+                            Панель админа
+                        </a>
+                    {% endif %}
+                    {% if user_role == 'owner' %}
+                        <a href="{% url 'club:owner_panel' %}" class="px-3 py-1.5 rounded-lg hover:bg-slate-800/70 transition {% if request.resolver_match.url_name == 'owner_panel' %}bg-slate-800 text-violet-400{% else %}text-slate-300{% endif %}">
+                            Кабинет владельца
+                        </a>
+                        <a href="/admin/" class="px-3 py-1.5 rounded-lg text-slate-400 hover:bg-slate-800/70 hover:text-slate-200 transition">
+                            БД (Admin)
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3 text-sm">
+                {% if user.is_authenticated %}
+                    {% if user_role == 'client' and client_account %}
+                        <a href="{% url 'club:cabinet' %}" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 font-semibold">
+                            <span class="hidden sm:inline">Баланс:</span>
+                            <span id="nav-balance">{{ client_account.balance }} ₽</span>
+                        </a>
+                    {% elif user_role == 'admin' %}
+                        <span class="px-2.5 py-1 rounded-md bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-semibold">Администратор</span>
+                    {% elif user_role == 'owner' %}
+                        <span class="px-2.5 py-1 rounded-md bg-violet-500/15 border border-violet-500/30 text-violet-300 text-xs font-semibold">Владелец</span>
+                    {% endif %}
+                    <span class="text-slate-400 hidden sm:inline">{{ user.username }}</span>
+                    <a href="{% url 'club:logout' %}" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">Выйти</a>
+                {% else %}
+                    <a href="{% url 'club:login' %}" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">Войти</a>
+                    <a href="{% url 'club:register' %}" class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold transition">Регистрация</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</nav>
+
+{% if messages %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4 space-y-2">
+    {% for message in messages %}
+    <div class="px-4 py-3 rounded-xl border text-sm font-medium
+        {% if message.tags == 'error' %}bg-rose-500/10 border-rose-500/40 text-rose-300
+        {% elif message.tags == 'success' %}bg-emerald-500/10 border-emerald-500/40 text-emerald-300
+        {% else %}bg-cyan-500/10 border-cyan-500/40 text-cyan-300{% endif %}">
+        {{ message }}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    {% block content %}{% endblock %}
+</main>
+
+<div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-2"></div>
+
+<footer class="border-t border-slate-800/70 mt-12 py-6 text-center text-xs text-slate-500">
+    CompClub • Веб-приложение для CyberClubDB (Django + PostgreSQL) • Обновление статусов в реальном времени
+</footer>
+
+<script>
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+function showToast(text, type = 'success') {
+    const container = document.getElementById('toast-container');
+    const div = document.createElement('div');
+    const colors = type === 'error'
+        ? 'bg-rose-950/95 border-rose-500/50 text-rose-200'
+        : 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200';
+    div.className = `px-4 py-3 rounded-xl border shadow-xl text-sm font-medium backdrop-blur-md ${colors}`;
+    div.textContent = text;
+    container.appendChild(div);
+    setTimeout(() => div.remove(), 4000);
+}
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

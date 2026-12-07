@@ -1,0 +1,973 @@
+[
+{
+  "model": "auth.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$iGkKoNCn0S0w0BT5mcHSa8$xfM3pEBEgVkICi/S9Rw2o5GZY08W7FKKsTQI0toNPUk=",
+    "last_login": "2026-12-05T11:18:54.495Z",
+    "is_superuser": true,
+    "username": "host",
+    "first_name": "",
+    "last_name": "",
+    "email": "host@gmail.com",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-12-05T11:07:55.764Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "auth.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$1hVYEHqL3VDfGDQQ1XpT2a$R+KGyDit1HI+4yuN/cwORqVZA9bMq0G3akhjmfiOzmA=",
+    "last_login": "2026-12-07T14:16:16.513Z",
+    "is_superuser": true,
+    "username": "owner",
+    "first_name": "",
+    "last_name": "",
+    "email": "owner@compclub.ru",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-12-05T11:11:00.801Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "auth.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$zqBtgVxKNZFAMOQQJIjVdx$do0RYsAQTTAhRofREwwjpO+RGHzynJhAzedpk5qa4AY=",
+    "last_login": "2026-12-05T12:20:21.052Z",
+    "is_superuser": false,
+    "username": "admin1",
+    "first_name": "",
+    "last_name": "",
+    "email": "admin1@compclub.ru",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-12-05T11:11:01.030Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "auth.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$1T5YT3MZd77INCsTIWORD8$QAUUrP7EiaKN3VEnSHBom6oy4rQHQNXgs03+WETNSsI=",
+    "last_login": "2026-12-05T12:19:52.778Z",
+    "is_superuser": false,
+    "username": "admin2",
+    "first_name": "",
+    "last_name": "",
+    "email": "admin2@compclub.ru",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-12-05T11:11:01.258Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "auth.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$E9rEnj6aZrkFXKuvFf5PzQ$iEKyS/h14x33Q56AGdIGbn4BGvxqj6Qodk36VCUy2ws=",
+    "last_login": "2026-12-05T11:12:11.611Z",
+    "is_superuser": false,
+    "username": "player1",
+    "first_name": "",
+    "last_name": "",
+    "email": "player1@mail.ru",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-12-05T11:11:01.507Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "auth.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$2cIVwqWwFTsMtMOoJuFFNa$83DQ96Zm73/bSgHmXguYoLbD0p2ignmr6dxr37K1I7s=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "player2",
+    "first_name": "",
+    "last_name": "",
+    "email": "player2@mail.ru",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-12-05T11:11:01.733Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "auth.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$xWVSk2QCeZ5olWW0rq0AGd$2YnDPbJE+Q/HMOdrBPNepxN3tQWgouWF0bZFyxxy5R0=",
+    "last_login": "2026-12-06T13:36:03.882Z",
+    "is_superuser": false,
+    "username": "ew",
+    "first_name": "",
+    "last_name": "",
+    "email": "ew@wec.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-12-05T11:29:19.032Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "club.discount",
+  "pk": 1,
+  "fields": {
+    "name": "Новичок",
+    "percent": 5,
+    "description": "Стартовая скидка после регистрации",
+    "is_active": true
+  }
+},
+{
+  "model": "club.discount",
+  "pk": 2,
+  "fields": {
+    "name": "Студенческая",
+    "percent": 15,
+    "description": "По студенческому билету",
+    "is_active": true
+  }
+},
+{
+  "model": "club.discount",
+  "pk": 3,
+  "fields": {
+    "name": "Постоянный игрок",
+    "percent": 25,
+    "description": "Более 50 часов в клубе (лимит клуба 30%)",
+    "is_active": true
+  }
+},
+{
+  "model": "club.administrator",
+  "pk": 1,
+  "fields": {
+    "user": [
+      "admin1"
+    ],
+    "full_name": "Соколов Максим Игоревич",
+    "phone": "+7 (922) 111-22-33",
+    "shift": "Дневная (09:00–21:00)"
+  }
+},
+{
+  "model": "club.administrator",
+  "pk": 2,
+  "fields": {
+    "user": [
+      "admin2"
+    ],
+    "full_name": "Волкова Алина Сергеевна",
+    "phone": "+7 (922) 444-55-66",
+    "shift": "Ночная (21:00–09:00)"
+  }
+},
+{
+  "model": "club.gamingzone",
+  "pk": 1,
+  "fields": {
+    "name": "Standard",
+    "hourly_rate": "150.00",
+    "description": "Основной зал для комфортной игры в CS2, Dota 2, Deadlock и AAA-проекты.",
+    "administrator": 1
+  }
+},
+{
+  "model": "club.gamingzone",
+  "pk": 2,
+  "fields": {
+    "name": "VIP",
+    "hourly_rate": "250.00",
+    "description": "Изолированные места с топовыми видеокартами и 240 Гц мониторами.",
+    "administrator": 2
+  }
+},
+{
+  "model": "club.gamingzone",
+  "pk": 3,
+  "fields": {
+    "name": "Bootcamp",
+    "hourly_rate": "300.00",
+    "description": "Командная комната на 5 мест для турнирных тренировок и скримов.",
+    "administrator": 1
+  }
+},
+{
+  "model": "club.pcspec",
+  "pk": 1,
+  "fields": {
+    "name": "Standard Pro",
+    "cpu": "AMD Ryzen 5 5600",
+    "gpu": "NVIDIA RTX 4060 Ti 8GB",
+    "ram": "32 GB DDR4 3600MHz",
+    "monitor": "24\" IPS 165Hz Full HD",
+    "peripherals": "Logitech G Pro X + HyperX Alloy"
+  }
+},
+{
+  "model": "club.pcspec",
+  "pk": 2,
+  "fields": {
+    "name": "VIP Ultra",
+    "cpu": "AMD Ryzen 7 7800X3D",
+    "gpu": "NVIDIA RTX 5070 Ti 16GB",
+    "ram": "32 GB DDR5 6000MHz",
+    "monitor": "27\" OLED 240Hz 2K",
+    "peripherals": "Logitech G Pro Superlight 2 + Wooting 60HE"
+  }
+},
+{
+  "model": "club.pcspec",
+  "pk": 3,
+  "fields": {
+    "name": "Cybersport Arena",
+    "cpu": "Intel Core i7-14700K",
+    "gpu": "NVIDIA RTX 4080 Super 16GB",
+    "ram": "64 GB DDR5 6000MHz",
+    "monitor": "24.5\" ZOWIE 360Hz",
+    "peripherals": "ZOWIE EC2-CW + HyperX Cloud Alpha"
+  }
+},
+{
+  "model": "club.gamingpc",
+  "pk": 1,
+  "fields": {
+    "code": "STD-01",
+    "zone": 1,
+    "spec": 1,
+    "status": "free"
+  }
+},
+{
+  "model": "club.gamingpc",
+  "pk": 2,
+  "fields": {
+    "code": "STD-02",
+    "zone": 1,
+    "spec": 1,
+    "status": "free"
+  }
+},
+{
+  "model": "club.gamingpc",
+  "pk": 3,
+  "fields": {
+    "code": "STD-03",
+    "zone": 1,
+    "spec": 1,
+    "status": "free"
+  }
+},
+{
+  "model": "club.gamingpc",
+  "pk": 4,
+  "fields": {
+    "code": "STD-04",
+    "zone": 1,
+    "spec": 1,
+    "status": "free"
+  }
+},
+{
+  "model": "club.gamingpc",
+  "pk": 5,
+  "fields": {
+    "code": "STD-05",
+    "zone": 1,
+    "spec": 1,
+    "status": "free"
+  }
+},
+{
+  "model": "club.gamingpc",
+  "pk": 6,
+  "fields": {
+    "code": "STD-06",
+    "zone": 1,
+    "spec": 1,
+    "status": "free"
+  }
+},
+{
+  "model": "club.gamingpc",
+  "pk": 7,
+  "fields": {
+    "code": "VIP-01",
+    "zone": 2,
+    "spec": 2,
+    "status": "free"
+  }
+},
+{
+  "model": "club.gamingpc",
+  "pk": 8,
+  "fields": {
+    "code": "VIP-02",
+    "zone": 2,
+    "spec": 2,
+    "status": "free"
+  }
+},
+{
+  "model": "club.gamingpc",
+  "pk": 9,
+  "fields": {
+    "code": "VIP-03",
+    "zone": 2,
+    "spec": 2,
+    "status": "free"
+  }
+},
+{
+  "model": "club.gamingpc",
+  "pk": 10,
+  "fields": {
+    "code": "VIP-04",
+    "zone": 2,
+    "spec": 2,
+    "status": "free"
+  }
+},
+{
+  "model": "club.gamingpc",
+  "pk": 11,
+  "fields": {
+    "code": "BC-01",
+    "zone": 3,
+    "spec": 3,
+    "status": "free"
+  }
+},
+{
+  "model": "club.gamingpc",
+  "pk": 12,
+  "fields": {
+    "code": "BC-02",
+    "zone": 3,
+    "spec": 3,
+    "status": "free"
+  }
+},
+{
+  "model": "club.gamingpc",
+  "pk": 13,
+  "fields": {
+    "code": "BC-03",
+    "zone": 3,
+    "spec": 3,
+    "status": "free"
+  }
+},
+{
+  "model": "club.gamingpc",
+  "pk": 14,
+  "fields": {
+    "code": "BC-04",
+    "zone": 3,
+    "spec": 3,
+    "status": "free"
+  }
+},
+{
+  "model": "club.gamingpc",
+  "pk": 15,
+  "fields": {
+    "code": "BC-05",
+    "zone": 3,
+    "spec": 3,
+    "status": "free"
+  }
+},
+{
+  "model": "club.client",
+  "pk": 1,
+  "fields": {
+    "full_name": "Иванов Алексей Дмитриевич",
+    "phone": "+7 (912) 000-11-22",
+    "email": "player1@mail.ru",
+    "discount": 2
+  }
+},
+{
+  "model": "club.client",
+  "pk": 2,
+  "fields": {
+    "full_name": "Петров Дмитрий Андреевич",
+    "phone": "+7 (912) 000-33-44",
+    "email": "player2@mail.ru",
+    "discount": 3
+  }
+},
+{
+  "model": "club.client",
+  "pk": 3,
+  "fields": {
+    "full_name": "132",
+    "phone": "+70001763023",
+    "email": "ew@wec.com",
+    "discount": 1
+  }
+},
+{
+  "model": "club.account",
+  "pk": 1,
+  "fields": {
+    "user": [
+      "player1"
+    ],
+    "client": 1,
+    "balance": "2350.00",
+    "created_at": "2026-12-05T11:11:01.732Z"
+  }
+},
+{
+  "model": "club.account",
+  "pk": 2,
+  "fields": {
+    "user": [
+      "player2"
+    ],
+    "client": 2,
+    "balance": "2625.00",
+    "created_at": "2026-12-05T11:11:01.965Z"
+  }
+},
+{
+  "model": "club.account",
+  "pk": 3,
+  "fields": {
+    "user": [
+      "ew"
+    ],
+    "client": 3,
+    "balance": "1517963.00",
+    "created_at": "2026-12-05T11:29:19.259Z"
+  }
+},
+{
+  "model": "club.bookingsession",
+  "pk": 1,
+  "fields": {
+    "pc": 2,
+    "account": 1,
+    "hours": 3,
+    "applied_discount": 15,
+    "total_price": "382.50",
+    "status": "completed",
+    "created_at": "2026-12-05T11:11:01.966Z",
+    "started_at": "2026-12-05T11:31:07.240Z",
+    "ended_at": "2026-12-05T11:31:09.310Z"
+  }
+},
+{
+  "model": "club.bookingsession",
+  "pk": 2,
+  "fields": {
+    "pc": 4,
+    "account": 2,
+    "hours": 2,
+    "applied_discount": 25,
+    "total_price": "225.00",
+    "status": "cancelled",
+    "created_at": "2026-12-05T11:11:01.967Z",
+    "started_at": null,
+    "ended_at": "2026-12-05T11:16:02.780Z"
+  }
+},
+{
+  "model": "club.bookingsession",
+  "pk": 3,
+  "fields": {
+    "pc": 8,
+    "account": 2,
+    "hours": 4,
+    "applied_discount": 25,
+    "total_price": "750.00",
+    "status": "completed",
+    "created_at": "2026-12-05T11:11:01.967Z",
+    "started_at": "2026-12-05T11:11:01.967Z",
+    "ended_at": "2026-12-05T12:20:05.019Z"
+  }
+},
+{
+  "model": "club.bookingsession",
+  "pk": 4,
+  "fields": {
+    "pc": 2,
+    "account": 3,
+    "hours": 2,
+    "applied_discount": 5,
+    "total_price": "285.00",
+    "status": "cancelled",
+    "created_at": "2026-12-05T11:35:34.293Z",
+    "started_at": null,
+    "ended_at": "2026-12-05T12:11:27.736Z"
+  }
+},
+{
+  "model": "club.bookingsession",
+  "pk": 5,
+  "fields": {
+    "pc": 4,
+    "account": 3,
+    "hours": 2,
+    "applied_discount": 5,
+    "total_price": "285.00",
+    "status": "cancelled",
+    "created_at": "2026-12-05T12:12:33.943Z",
+    "started_at": null,
+    "ended_at": "2026-12-05T12:12:42.534Z"
+  }
+},
+{
+  "model": "club.bookingsession",
+  "pk": 6,
+  "fields": {
+    "pc": 2,
+    "account": 3,
+    "hours": 2,
+    "applied_discount": 5,
+    "total_price": "285.00",
+    "status": "completed",
+    "created_at": "2026-12-05T12:16:51.537Z",
+    "started_at": "2026-12-05T12:17:35.313Z",
+    "ended_at": "2026-12-05T12:18:15.306Z"
+  }
+},
+{
+  "model": "club.bookingsession",
+  "pk": 7,
+  "fields": {
+    "pc": 14,
+    "account": 3,
+    "hours": 2,
+    "applied_discount": 5,
+    "total_price": "570.00",
+    "status": "completed",
+    "created_at": "2026-12-05T12:19:08.968Z",
+    "started_at": "2026-12-05T12:19:47.399Z",
+    "ended_at": "2026-12-05T12:20:32.001Z"
+  }
+},
+{
+  "model": "club.bookingsession",
+  "pk": 8,
+  "fields": {
+    "pc": 13,
+    "account": 3,
+    "hours": 2,
+    "applied_discount": 5,
+    "total_price": "570.00",
+    "status": "completed",
+    "created_at": "2026-12-05T12:19:10.147Z",
+    "started_at": "2026-12-05T12:19:46.442Z",
+    "ended_at": "2026-12-05T12:20:30.582Z"
+  }
+},
+{
+  "model": "club.bookingsession",
+  "pk": 9,
+  "fields": {
+    "pc": 12,
+    "account": 3,
+    "hours": 2,
+    "applied_discount": 5,
+    "total_price": "570.00",
+    "status": "completed",
+    "created_at": "2026-12-05T12:19:11.302Z",
+    "started_at": "2026-12-05T12:19:45.565Z",
+    "ended_at": "2026-12-05T12:20:29.431Z"
+  }
+},
+{
+  "model": "club.bookingsession",
+  "pk": 10,
+  "fields": {
+    "pc": 11,
+    "account": 3,
+    "hours": 2,
+    "applied_discount": 5,
+    "total_price": "570.00",
+    "status": "completed",
+    "created_at": "2026-12-05T12:19:12.437Z",
+    "started_at": "2026-12-05T12:19:44.643Z",
+    "ended_at": "2026-12-05T12:20:28.586Z"
+  }
+},
+{
+  "model": "club.bookingsession",
+  "pk": 11,
+  "fields": {
+    "pc": 10,
+    "account": 3,
+    "hours": 2,
+    "applied_discount": 5,
+    "total_price": "475.00",
+    "status": "completed",
+    "created_at": "2026-12-05T12:19:14.222Z",
+    "started_at": "2026-12-05T12:19:55.031Z",
+    "ended_at": "2026-12-05T12:20:03.934Z"
+  }
+},
+{
+  "model": "club.bookingsession",
+  "pk": 12,
+  "fields": {
+    "pc": 9,
+    "account": 3,
+    "hours": 2,
+    "applied_discount": 5,
+    "total_price": "475.00",
+    "status": "completed",
+    "created_at": "2026-12-05T12:19:15.139Z",
+    "started_at": "2026-12-05T12:19:56.337Z",
+    "ended_at": "2026-12-05T12:20:01.099Z"
+  }
+},
+{
+  "model": "club.bookingsession",
+  "pk": 13,
+  "fields": {
+    "pc": 7,
+    "account": 3,
+    "hours": 2,
+    "applied_discount": 5,
+    "total_price": "475.00",
+    "status": "completed",
+    "created_at": "2026-12-05T12:19:16.253Z",
+    "started_at": "2026-12-05T12:19:54.014Z",
+    "ended_at": "2026-12-05T12:20:02.584Z"
+  }
+},
+{
+  "model": "club.bookingsession",
+  "pk": 14,
+  "fields": {
+    "pc": 5,
+    "account": 3,
+    "hours": 2,
+    "applied_discount": 5,
+    "total_price": "285.00",
+    "status": "completed",
+    "created_at": "2026-12-05T12:19:18.210Z",
+    "started_at": "2026-12-05T12:19:43.302Z",
+    "ended_at": "2026-12-05T12:20:24.275Z"
+  }
+},
+{
+  "model": "club.bookingsession",
+  "pk": 15,
+  "fields": {
+    "pc": 4,
+    "account": 3,
+    "hours": 2,
+    "applied_discount": 5,
+    "total_price": "285.00",
+    "status": "completed",
+    "created_at": "2026-12-05T12:19:19.315Z",
+    "started_at": "2026-12-05T12:19:42.278Z",
+    "ended_at": "2026-12-05T12:20:23.554Z"
+  }
+},
+{
+  "model": "club.bookingsession",
+  "pk": 16,
+  "fields": {
+    "pc": 2,
+    "account": 3,
+    "hours": 2,
+    "applied_discount": 5,
+    "total_price": "285.00",
+    "status": "completed",
+    "created_at": "2026-12-05T12:19:20.366Z",
+    "started_at": "2026-12-05T12:19:39.963Z",
+    "ended_at": "2026-12-05T12:20:27.142Z"
+  }
+},
+{
+  "model": "club.bookingsession",
+  "pk": 17,
+  "fields": {
+    "pc": 1,
+    "account": 3,
+    "hours": 2,
+    "applied_discount": 5,
+    "total_price": "285.00",
+    "status": "completed",
+    "created_at": "2026-12-05T12:19:21.421Z",
+    "started_at": "2026-12-05T12:19:39.015Z",
+    "ended_at": "2026-12-05T12:20:22.180Z"
+  }
+},
+{
+  "model": "club.bookingsession",
+  "pk": 18,
+  "fields": {
+    "pc": 1,
+    "account": 3,
+    "hours": 12,
+    "applied_discount": 5,
+    "total_price": "1710.00",
+    "status": "completed",
+    "created_at": "2026-12-06T13:35:04.660Z",
+    "started_at": "2026-12-06T13:36:40.436Z",
+    "ended_at": "2026-12-06T13:36:58.718Z"
+  }
+},
+{
+  "model": "club.bookingsession",
+  "pk": 19,
+  "fields": {
+    "pc": 2,
+    "account": 3,
+    "hours": 12,
+    "applied_discount": 5,
+    "total_price": "1710.00",
+    "status": "completed",
+    "created_at": "2026-12-06T13:35:06.383Z",
+    "started_at": "2026-12-06T13:36:41.531Z",
+    "ended_at": "2026-12-06T13:37:02.236Z"
+  }
+},
+{
+  "model": "club.bookingsession",
+  "pk": 20,
+  "fields": {
+    "pc": 3,
+    "account": 3,
+    "hours": 12,
+    "applied_discount": 5,
+    "total_price": "1710.00",
+    "status": "completed",
+    "created_at": "2026-12-06T13:35:07.481Z",
+    "started_at": "2026-12-06T13:36:42.317Z",
+    "ended_at": "2026-12-06T13:37:00.161Z"
+  }
+},
+{
+  "model": "club.bookingsession",
+  "pk": 21,
+  "fields": {
+    "pc": 4,
+    "account": 3,
+    "hours": 12,
+    "applied_discount": 5,
+    "total_price": "1710.00",
+    "status": "completed",
+    "created_at": "2026-12-06T13:35:08.445Z",
+    "started_at": "2026-12-06T13:36:39.607Z",
+    "ended_at": "2026-12-06T13:37:01.068Z"
+  }
+},
+{
+  "model": "club.bookingsession",
+  "pk": 22,
+  "fields": {
+    "pc": 5,
+    "account": 3,
+    "hours": 12,
+    "applied_discount": 5,
+    "total_price": "1710.00",
+    "status": "completed",
+    "created_at": "2026-12-06T13:35:09.364Z",
+    "started_at": "2026-12-06T13:36:38.706Z",
+    "ended_at": "2026-12-06T13:37:04.437Z"
+  }
+},
+{
+  "model": "club.bookingsession",
+  "pk": 23,
+  "fields": {
+    "pc": 6,
+    "account": 3,
+    "hours": 12,
+    "applied_discount": 5,
+    "total_price": "1710.00",
+    "status": "completed",
+    "created_at": "2026-12-06T13:35:10.549Z",
+    "started_at": "2026-12-06T13:36:37.486Z",
+    "ended_at": "2026-12-06T13:37:03.521Z"
+  }
+},
+{
+  "model": "club.bookingsession",
+  "pk": 24,
+  "fields": {
+    "pc": 7,
+    "account": 3,
+    "hours": 12,
+    "applied_discount": 5,
+    "total_price": "2850.00",
+    "status": "completed",
+    "created_at": "2026-12-06T13:35:11.962Z",
+    "started_at": "2026-12-06T13:36:33.264Z",
+    "ended_at": "2026-12-06T13:37:06.068Z"
+  }
+},
+{
+  "model": "club.bookingsession",
+  "pk": 25,
+  "fields": {
+    "pc": 8,
+    "account": 3,
+    "hours": 12,
+    "applied_discount": 5,
+    "total_price": "2850.00",
+    "status": "completed",
+    "created_at": "2026-12-06T13:35:13.163Z",
+    "started_at": "2026-12-06T13:36:35.164Z",
+    "ended_at": "2026-12-06T13:37:06.920Z"
+  }
+},
+{
+  "model": "club.bookingsession",
+  "pk": 26,
+  "fields": {
+    "pc": 9,
+    "account": 3,
+    "hours": 12,
+    "applied_discount": 5,
+    "total_price": "2850.00",
+    "status": "completed",
+    "created_at": "2026-12-06T13:35:14.323Z",
+    "started_at": "2026-12-06T13:36:36.005Z",
+    "ended_at": "2026-12-06T13:37:07.769Z"
+  }
+},
+{
+  "model": "club.bookingsession",
+  "pk": 27,
+  "fields": {
+    "pc": 10,
+    "account": 3,
+    "hours": 12,
+    "applied_discount": 5,
+    "total_price": "2850.00",
+    "status": "completed",
+    "created_at": "2026-12-06T13:35:16.162Z",
+    "started_at": "2026-12-06T13:36:32.270Z",
+    "ended_at": "2026-12-06T13:37:09.032Z"
+  }
+},
+{
+  "model": "club.bookingsession",
+  "pk": 28,
+  "fields": {
+    "pc": 11,
+    "account": 3,
+    "hours": 12,
+    "applied_discount": 5,
+    "total_price": "3420.00",
+    "status": "completed",
+    "created_at": "2026-12-06T13:35:18.524Z",
+    "started_at": "2026-12-06T13:36:29.016Z",
+    "ended_at": "2026-12-06T13:37:10.345Z"
+  }
+},
+{
+  "model": "club.bookingsession",
+  "pk": 29,
+  "fields": {
+    "pc": 12,
+    "account": 3,
+    "hours": 12,
+    "applied_discount": 5,
+    "total_price": "3420.00",
+    "status": "completed",
+    "created_at": "2026-12-06T13:35:19.614Z",
+    "started_at": "2026-12-06T13:36:29.822Z",
+    "ended_at": "2026-12-06T13:37:11.185Z"
+  }
+},
+{
+  "model": "club.bookingsession",
+  "pk": 30,
+  "fields": {
+    "pc": 13,
+    "account": 3,
+    "hours": 12,
+    "applied_discount": 5,
+    "total_price": "3420.00",
+    "status": "completed",
+    "created_at": "2026-12-06T13:35:20.619Z",
+    "started_at": "2026-12-06T13:36:30.852Z",
+    "ended_at": "2026-12-06T13:37:12.008Z"
+  }
+},
+{
+  "model": "club.bookingsession",
+  "pk": 31,
+  "fields": {
+    "pc": 14,
+    "account": 3,
+    "hours": 12,
+    "applied_discount": 5,
+    "total_price": "3420.00",
+    "status": "cancelled",
+    "created_at": "2026-12-06T13:35:21.654Z",
+    "started_at": null,
+    "ended_at": "2026-12-06T13:36:10.865Z"
+  }
+},
+{
+  "model": "club.bookingsession",
+  "pk": 32,
+  "fields": {
+    "pc": 15,
+    "account": 3,
+    "hours": 12,
+    "applied_discount": 5,
+    "total_price": "3420.00",
+    "status": "cancelled",
+    "created_at": "2026-12-06T13:35:22.775Z",
+    "started_at": null,
+    "ended_at": "2026-12-06T13:36:07.452Z"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 1,
+  "fields": {
+    "action_time": "2026-12-05T11:24:58.548Z",
+    "user": [
+      "host"
+    ],
+    "content_type": [
+      "club",
+      "gamingpc"
+    ],
+    "object_id": "2",
+    "object_repr": "STD-02 [Standard] — Забронирован",
+    "action_flag": 2,
+    "change_message": "[{\"changed\": {\"fields\": [\"\\u0421\\u0442\\u0430\\u0442\\u0443\\u0441\"]}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 2,
+  "fields": {
+    "action_time": "2026-12-05T11:25:34.715Z",
+    "user": [
+      "host"
+    ],
+    "content_type": [
+      "club",
+      "gamingpc"
+    ],
+    "object_id": "3",
+    "object_repr": "STD-03 [Standard] — Забронирован",
+    "action_flag": 2,
+    "change_message": "[{\"changed\": {\"fields\": [\"\\u0421\\u0442\\u0430\\u0442\\u0443\\u0441\"]}}]"
+  }
+}
+]

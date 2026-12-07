@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% block title %}Панель администратора — CompClub{% endblock %}
+
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+    <div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-white">Панель администратора</h1>
+        <p class="text-sm text-slate-400 mt-1">
+            {% if admin_profile %}
+                Закреплённый сотрудник: <span class="text-amber-300 font-semibold">{{ admin_profile.full_name }}</span> ({{ admin_profile.shift }})
+            {% else %}
+                Режим владельца — доступ ко всем игровым зонам
+            {% endif %}
+        </p>
+    </div>
+    <div class="grid grid-cols-3 gap-3 text-center">
+        <div class="px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800">
+            <div class="text-xs text-slate-400">Загрузка</div>
+            <div class="text-lg font-bold text-cyan-400">{{ occupancy_pct }}%</div>
+        </div>
+        <div class="px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800">
+            <div class="text-xs text-slate-400">Занято / Бронь</div>
+            <div class="text-lg font-bold text-amber-400">{{ busy_pcs }} / {{ total_pcs }}</div>
+        </div>
+        <div class="px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800">
+            <div class="text-xs text-slate-400">В ремонте</div>
+            <div class="text-lg font-bold text-rose-400">{{ maintenance_pcs }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="space-y-6 mb-8">
+    {% for zone in zones %}
+    <div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-bold text-white">Зона: {{ zone.name }} <span class="text-xs text-slate-400 font-normal">({{ zone.hourly_rate }} ₽/ч)</span></h2>
+            <span class="text-xs text-slate-400">Ответственный: {{ zone.administrator.full_name }}</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {% for pc in zone.pcs.all %}
+            <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-4 flex flex-col justify-between gap-3">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="font-bold text-white">{{ pc.code }}</div>
+                        <div class="text-xs text-slate-400">{{ pc.spec.gpu }}</div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg text-xs font-semibold
+                        {% if pc.status == 'free' %}bg-emerald-500/15 text-emerald-300
+                        {% elif pc.status == 'booked' %}bg-amber-500/15 text-amber-300
+                        {% elif pc.status == 'occupied' %}bg-rose-500/15 text-rose-300
+                        {% else %}bg-slate-800 text-slate-400{% endif %}">
+                        {{ pc.get_status_display }}
+                    </span>
+                </div>
+
+                <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-800/80">
+                    {% if pc.status == 'free' or pc.status == 'booked' %}
+                        <button onclick="pcAction({{ pc.id }}, 'start_session')" class="flex-1 py-1.5 px-2.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500 hover:text-slate-950 text-emerald-300 text-xs font-semibold transition">
+                            Открыть сессию
+                        </button>
+                    {% endif %}
+                    {% if pc.status == 'occupied' %}
+                        <button onclick="pcAction({{ pc.id }}, 'end_session')" class="flex-1 py-1.5 px-2.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500 hover:text-slate-950 text-cyan-300 text-xs font-semibold transition">
+                            Завершить сессию
+                        </button>
+                    {% endif %}
+                    {% if pc.status == 'booked' %}
+                        <button onclick="pcAction({{ pc.id }}, 'cancel_booking')" class="py-1.5 px-2.5 rounded-lg bg-rose-500/15 hover:bg-rose-500 hover:text-white text-rose-300 text-xs font-semibold transition">
+                            Отмена
+                        </button>
+                    {% endif %}
+                    {% if pc.status == 'free' or pc.status == 'maintenance' %}
+                        <button onclick="pcAction({{ pc.id }}, 'toggle_maintenance')" class="py-1.5 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition">
+                            {% if pc.status == 'maintenance' %}Вернуть в строй{% else %}В ремонт{% endif %}
+                        </button>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-sm text-slate-400">В этой зоне пока не добавлено ни одного ПК.</p>
+            {% endfor %}
+        </div>
+    </div>
+    {% empty %}
+    <div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-8 text-center text-sm text-slate-400">
+        За вами пока не закреплено ни одной игровой зоны.
+    </div>
+    {% endfor %}
+</div>
+
+<div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-6">
+    <h2 class="text-lg font-bold text-white mb-4">Текущие брони и активные сессии в зоне</h2>
+    {% if active_sessions %}
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+            <thead class="text-xs uppercase text-slate-400 border-b border-slate-800">
+                <tr>
+                    <th class="py-2.5 pr-4">ПК</th>
+                    <th class="py-2.5 pr-4">Клиент</th>
+                    <th class="py-2.5 pr-4">Часы</th>
+                    <th class="py-2.5 pr-4">Оплачено</th>
+                    <th class="py-2.5">Статус</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/70">
+                {% for s in active_sessions %}
+                <tr>
+                    <td class="py-3 pr-4 font-bold text-white">{{ s.pc.code }} ({{ s.pc.zone.name }})</td>
+                    <td class="py-3 pr-4">{{ s.account.client.full_name }} <span class="text-xs text-slate-400">{{ s.account.client.phone }}</span></td>
+                    <td class="py-3 pr-4">{{ s.hours }} ч</td>
+                    <td class="py-3 pr-4 text-emerald-300 font-semibold">{{ s.total_price }} ₽</td>
+                    <td class="py-3">{{ s.get_status_display }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-sm text-slate-400">Сейчас нет активных броней или сессий в ваших зонах.</p>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function pcAction(pcId, action) {
+    const resp = await fetch('/api/admin/pc-action/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+        body: JSON.stringify({ pc_id: pcId, action })
+    });
+    const res = await resp.json();
+    if (res.ok) {
+        showToast(res.message, 'success');
+        setTimeout(() => location.reload(), 450);
+    } else {
+        showToast(res.error || 'Ошибка операции', 'error');
+    }
+}
+</script>
+{% endblock %}

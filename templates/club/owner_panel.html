@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}Кабинет владельца — CompClub{% endblock %}
+
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+    <h1 class="text-2xl sm:text-3xl font-extrabold text-white">Аналитика и управление клубом</h1>
+    <a href="/admin/" class="px-4 py-2 rounded-xl bg-violet-500 hover:bg-violet-400 text-slate-950 font-bold text-sm transition text-center">
+        + Добавить зоны, ПК, админов (Django Admin)
+    </a>
+</div>
+
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+    <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
+        <div class="text-xs text-slate-400">Выручка (всего)</div>
+        <div class="text-2xl font-extrabold text-emerald-400 mt-1">{{ total_revenue }} ₽</div>
+    </div>
+    <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
+        <div class="text-xs text-slate-400">Текущая загрузка</div>
+        <div class="text-2xl font-extrabold text-cyan-400 mt-1">{{ occupancy_pct }}%</div>
+    </div>
+    <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
+        <div class="text-xs text-slate-400">Активных ПК</div>
+        <div class="text-2xl font-extrabold text-amber-400 mt-1">{{ busy_pcs }} / {{ total_pcs }}</div>
+    </div>
+    <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
+        <div class="text-xs text-slate-400">Клиентов в БД / Ремонт</div>
+        <div class="text-2xl font-extrabold text-violet-400 mt-1">{{ clients_count }} <span class="text-sm text-rose-400">/ {{ maintenance_pcs }} ПК</span></div>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-6">
+        <h2 class="text-lg font-bold text-white mb-4">Тарифы и закрепление администраторов</h2>
+        <div class="space-y-4">
+            {% for zone in zones %}
+            <form method="post" action="{% url 'club:api_owner_update_zone' %}" class="rounded-xl bg-slate-950/70 border border-slate-800 p-4 space-y-3">
+                {% csrf_token %}
+                <input type="hidden" name="zone_id" value="{{ zone.id }}">
+                <div class="flex items-center justify-between">
+                    <span class="font-bold text-white">{{ zone.name }}</span>
+                    <span class="text-xs text-slate-400">ПК в зоне: {{ zone.pcs.count }}</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Тариф (₽/час)</label>
+                        <input type="number" step="10" name="hourly_rate" value="{{ zone.hourly_rate|floatformat:0 }}" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Администратор</label>
+                        <select name="administrator_id" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white">
+                            {% for adm in admins %}
+                            <option value="{{ adm.id }}" {% if adm.id == zone.administrator_id %}selected{% endif %}>{{ adm.full_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="px-4 py-1.5 rounded-lg bg-violet-500 hover:bg-violet-400 text-slate-950 text-xs font-bold transition">Сохранить</button>
+            </form>
+            {% empty %}
+            <p class="text-sm text-slate-400">Зоны ещё не добавлены. Нажмите «+ Добавить зоны, ПК, админов» выше.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-6">
+        <h2 class="text-lg font-bold text-white mb-1">Управление скидками</h2>
+        <p class="text-xs text-slate-400 mb-4">Лимит бизнес-правила: максимум {{ max_discount }}%.</p>
+
+        <div class="space-y-2 mb-6">
+            {% for d in discounts %}
+            <div class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-slate-950/70 border border-slate-800 text-sm">
+                <div>
+                    <span class="font-semibold text-white">{{ d.name }}</span>
+                    <span class="text-xs text-slate-400 ml-2">{{ d.description }}</span>
+                </div>
+                <span class="font-bold text-violet-300">-{{ d.percent }}%</span>
+            </div>
+            {% empty %}
+            <p class="text-sm text-slate-400">Скидки ещё не созданы.</p>
+            {% endfor %}
+        </div>
+
+        <form method="post" action="{% url 'club:api_owner_update_discount' %}" class="rounded-xl bg-slate-950/70 border border-slate-800 p-4 space-y-3">
+            {% csrf_token %}
+            <div class="text-sm font-semibold text-white">Добавить или обновить скидку</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input type="text" name="name" required placeholder="Название" class="sm:col-span-2 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white">
+                <input type="number" name="percent" required min="0" max="{{ max_discount }}" placeholder="% (до 30)" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white">
+            </div>
+            <input type="text" name="description" placeholder="Условие предоставления" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white">
+            <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition">Сохранить скидку</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
