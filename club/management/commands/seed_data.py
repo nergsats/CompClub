@@ -61,9 +61,13 @@ class Command(BaseCommand):
                 zone.description = text
                 zone.save()
 
-        s_std = PCSpec.objects.get(name='Конфигурация 1')
-        s_vip = PCSpec.objects.get(name='Конфигурация 2')
-        s_boot = PCSpec.objects.get(name='Конфигурация 2')
+        s_std, _ = PCSpec.objects.get_or_create(name='Конфигурация 1', defaults={
+            'cpu': 'AMD Ryzen 5 5600', 'gpu': 'GeForce RTX 5070 Ti', 'ram': '32 GB DDR4',
+            'monitor': '27" 240Hz IPS'})
+        s_vip, _ = PCSpec.objects.get_or_create(name='Конфигурация 2', defaults={
+            'cpu': 'Intel Core i9-13900K', 'gpu': 'GeForce RTX 4090', 'ram': '64 GB DDR5',
+            'monitor': '32" 4K 144Hz OLED'})
+        s_boot = s_vip
 
         F, B, O, M = (GamingPC.STATUS_FREE, GamingPC.STATUS_BOOKED,
                       GamingPC.STATUS_OCCUPIED, GamingPC.STATUS_MAINTENANCE)
