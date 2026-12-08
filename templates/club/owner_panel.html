@@ -64,7 +64,7 @@
 
     <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-6">
         <h2 class="text-lg font-bold text-white mb-1">Управление скидками</h2>
-        <p class="text-xs text-slate-400 mb-4">Лимит бизнес-правила: максимум {{ max_discount }}%.</p>
+        <p class="text-xs text-slate-400 mb-4">Лимит бизнес-правила: максимум {{ max_discount }}%. Скидка выбирается по наибольшему порогу баланса, не превышающему баланс клиента.</p>
 
         <div class="space-y-2 mb-6">
             {% for d in discounts %}
@@ -82,12 +82,11 @@
 
         <form method="post" action="{% url 'club:api_owner_update_discount' %}" class="rounded-xl bg-slate-950/70 border border-slate-800 p-4 space-y-3">
             {% csrf_token %}
-            <div class="text-sm font-semibold text-white">Добавить или обновить скидку</div>
+            <div class="text-sm font-semibold text-white">Добавить или обновить ступень скидки</div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <input type="text" name="name" required placeholder="Название" class="sm:col-span-2 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white">
+                <input type="number" step="0.01" min="0" name="balance" required placeholder="От баланса (₽)" class="sm:col-span-2 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white">
                 <input type="number" name="percent" required min="0" max="{{ max_discount }}" placeholder="% (до 30)" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white">
             </div>
-            <input type="text" name="description" placeholder="Условие предоставления" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white">
             <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition">Сохранить скидку</button>
         </form>
     </div>

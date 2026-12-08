@@ -1,25 +1,90 @@
+import re
 from decimal import Decimal
+
 from django.conf import settings
-from django.core.exceptions import ValidationError
-from django.core.validators import MinValueValidator, MaxValueValidator
+from django.core.exceptions import ObjectDoesNotExist, ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
 from django.db import models
 from django.db.models import Q
 
 MAX_DISCOUNT_PERCENT = 30
 
+PHONE_VALIDATOR = RegexValidator(
+    r'^\+7 [0-9]{3} [0-9]{3}-[0-9]{2}-[0-9]{2}$',
+    'Телефон должен быть в формате +7 900 000-00-00',
+)
+
+
+def normalize_phone(raw):
+    digits = re.sub(r'\D', '', raw or '')
+    if len(digits) == 11 and digits[0] in '78':
+        digits = digits[1:]
+    if len(digits) != 10:
+        return None
+    return f'+7 {digits[0:3]} {digits[3:6]}-{digits[6:8]}-{digits[8:10]}'
+
+
+def split_full_name(full_name):
+    parts = [p[:1].upper() + p[1:] for p in (full_name or '').split()]
+    if len(parts) < 2:
+        return None
+    if not all(re.fullmatch(r'[А-ЯЁ][А-Яа-яЁё-]*', p) for p in parts):
+        return None
+    return parts[0], parts[1], ' '.join(parts[2:]) or None
+
+
+class MappedChoiceField(models.CharField):
+    """В коде используются английские ключи (free, booked...), в БД хранятся русские значения."""
+
+    def __init__(self, *args, db_map=None, **kwargs):
+        self.db_map = db_map or {}
+        super().__init__(*args, **kwargs)
+
+    def deconstruct(self):
+        name, path, args, kwargs = super().deconstruct()
+        kwargs['db_map'] = self.db_map
+        return name, path, args, kwargs
+
+    def get_prep_value(self, value):
+        value = super().get_prep_value(value)
+        return self.db_map.get(value, value)
+
+    def from_db_value(self, value, expression, connection):
+        reverse = {v: k for k, v in self.db_map.items()}
+        return reverse.get(value, value)
+
+
+PC_STATUS_DB = {
+    'free': 'Свободен',
+    'booked': 'Забронирован',
+    'occupied': 'Занят',
+    'maintenance': 'Ремонт',
+}
+
+SESSION_STATUS_DB = {
+    'booked': 'Забронировано',
+    'active': 'Идёт сессия',
+    'completed': 'Завершена',
+    'cancelled': 'Отменена',
+}
+
 
 class Discount(models.Model):
-    """Таблица club_discount: Скидки (3НФ). Бизнес-правило: лимит скидки до 30%."""
-    name = models.CharField('Название скидки', max_length=100, unique=True)
+    """Таблица «Скидки»: ступенчатая скидка. Применяется наибольший порог «Баланс», не превышающий баланс клиента."""
+    balance = models.DecimalField(
+        'Баланс (порог, ₽)', max_digits=10, decimal_places=2,
+        primary_key=True, db_column='Баланс',
+        validators=[MinValueValidator(Decimal('0.00'))],
+    )
     percent = models.PositiveSmallIntegerField(
-        'Процент скидки (%)',
+        'Процент скидки (%)', db_column='Скидки',
         validators=[MinValueValidator(0), MaxValueValidator(MAX_DISCOUNT_PERCENT)],
         help_text='Максимум 30% по бизнес-правилу клуба',
     )
-    description = models.TextField('Условия предоставления', blank=True)
-    is_active = models.BooleanField('Активна', default=True)
 
     class Meta:
+        db_table = 'Скидки'
+        ordering = ['balance']
         verbose_name = 'Скидка'
         verbose_name_plural = 'Скидки'
         constraints = [
@@ -29,48 +94,75 @@ class Discount(models.Model):
             )
         ]
 
+    @property
+    def name(self):
+        return f'От {self.balance:.0f} ₽'
+
+    @property
+    def description(self):
+        return f'Действует при балансе от {self.balance:.0f} ₽'
+
+    @property
+    def is_active(self):
+        return True
+
+    @classmethod
+    def for_balance(cls, balance):
+        return cls.objects.filter(balance__lte=balance).order_by('-balance').first()
+
     def __str__(self):
         return f'{self.name} (-{self.percent}%)'
 
 
 class Administrator(models.Model):
-    """Таблица club_administrator: Администратор, закрепляемый за игровыми зонами."""
+    """Таблица «Администратор»."""
+    id = models.AutoField(primary_key=True, db_column='ID_администратора')
     user = models.OneToOneField(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
-        related_name='admin_profile',
-        verbose_name='Логин (auth_user)',
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='admin_profile', verbose_name='Логин (auth_user)', db_column='ID_пользователя',
     )
-    full_name = models.CharField('ФИО администратора', max_length=150)
-    phone = models.CharField('Телефон', max_length=25)
-    shift = models.CharField('Смена', max_length=50, default='Дневная (09:00–21:00)')
+    last_name = models.CharField('Фамилия', max_length=50, db_column='Фамилия')
+    first_name = models.CharField('Имя', max_length=50, db_column='Имя')
+    patronymic = models.CharField('Отчество', max_length=50, null=True, blank=True, db_column='Отчество')
+    shift_number = models.PositiveSmallIntegerField('Номер смены', default=1, db_column='Номер_смены')
+    phone = models.CharField(
+        'Телефон', max_length=20, unique=True, db_column='Номер_телефона', validators=[PHONE_VALIDATOR],
+    )
 
     class Meta:
+        db_table = 'Администратор'
         verbose_name = 'Администратор'
         verbose_name_plural = 'Администраторы'
+
+    @property
+    def full_name(self):
+        return ' '.join(p for p in (self.last_name, self.first_name, self.patronymic) if p)
+
+    @property
+    def shift(self):
+        return 'Дневная (09:00–21:00)' if self.shift_number == 1 else 'Ночная (21:00–09:00)'
 
     def __str__(self):
         return self.full_name
 
 
 class GamingZone(models.Model):
-    """Таблица club_gamingzone: Игровая зона. PROTECT запрещает удалить админа, пока за ним есть зона."""
-    name = models.CharField('Название зоны', max_length=80, unique=True)
+    """Таблица «Игровая_зона»."""
+    id = models.AutoField(primary_key=True, db_column='ID_зоны')
+    name = models.CharField('Название зоны', max_length=50, unique=True, db_column='Название_зоны')
     hourly_rate = models.DecimalField(
-        'Тариф (₽/час)',
-        max_digits=8,
-        decimal_places=2,
-        validators=[MinValueValidator(Decimal('0.00'))],
+        'Тариф (₽/час)', max_digits=8, decimal_places=2, db_column='Стоимость_часа',
+        validators=[MinValueValidator(Decimal('0.01'))],
     )
-    description = models.TextField('Описание зоны', blank=True)
+    seats = models.PositiveSmallIntegerField('Количество мест', default=5, db_column='Количество_мест')
+    description = models.TextField('Описание зоны', blank=True, default='', db_column='Описание')
     administrator = models.ForeignKey(
-        Administrator,
-        on_delete=models.PROTECT,
-        related_name='zones',
-        verbose_name='Закреплённый администратор',
+        Administrator, on_delete=models.PROTECT, related_name='zones',
+        verbose_name='Закреплённый администратор', db_column='ID_администратора',
     )
 
     class Meta:
+        db_table = 'Игровая_зона'
         verbose_name = 'Игровая зона'
         verbose_name_plural = 'Игровые зоны'
 
@@ -79,15 +171,17 @@ class GamingZone(models.Model):
 
 
 class PCSpec(models.Model):
-    """Таблица club_pcspec: Характеристики ПК (вынесены в отдельную таблицу по 3НФ)."""
-    name = models.CharField('Конфигурация', max_length=100, unique=True)
-    cpu = models.CharField('Процессор', max_length=100)
-    gpu = models.CharField('Видеокарта', max_length=100)
-    ram = models.CharField('Оперативная память', max_length=50)
-    monitor = models.CharField('Монитор', max_length=100)
-    peripherals = models.CharField('Периферия', max_length=150)
+    """Таблица «Характеристики»."""
+    id = models.AutoField(primary_key=True, db_column='ID_характеристики')
+    name = models.CharField('Конфигурация', max_length=100, unique=True, db_column='Название')
+    cpu = models.CharField('Процессор', max_length=100, db_column='Процессор')
+    gpu = models.CharField('Видеокарта', max_length=100, db_column='Видеокарта')
+    ram = models.CharField('Оперативная память', max_length=100, db_column='Память')
+    monitor = models.CharField('Монитор', max_length=100, db_column='Монитор')
+    peripherals = models.CharField('Периферия', max_length=150, blank=True, default='', db_column='Периферия')
 
     class Meta:
+        db_table = 'Характеристики'
         verbose_name = 'Характеристики ПК'
         verbose_name_plural = 'Характеристики ПК'
 
@@ -96,7 +190,7 @@ class PCSpec(models.Model):
 
 
 class GamingPC(models.Model):
-    """Таблица club_gamingpc: Игровой ПК. Обязательно привязан к зоне и характеристикам (PROTECT)."""
+    """Таблица «Игровой_ПК»."""
     STATUS_FREE = 'free'
     STATUS_BOOKED = 'booked'
     STATUS_OCCUPIED = 'occupied'
@@ -109,105 +203,118 @@ class GamingPC(models.Model):
         (STATUS_MAINTENANCE, 'На ремонте'),
     ]
 
-    code = models.CharField('Номер ПК', max_length=20, unique=True)
+    id = models.AutoField(primary_key=True, db_column='ID_ПК')
+    code = models.CharField('Код ПК', max_length=20, unique=True, db_column='Код_ПК')
+    place_number = models.PositiveIntegerField('Номер места', db_column='Номер_места')
     zone = models.ForeignKey(
-        GamingZone,
-        on_delete=models.PROTECT,
-        related_name='pcs',
-        verbose_name='Игровая зона',
+        GamingZone, on_delete=models.PROTECT, related_name='pcs',
+        verbose_name='Игровая зона', db_column='ID_зоны',
     )
     spec = models.ForeignKey(
-        PCSpec,
-        on_delete=models.PROTECT,
-        related_name='pcs',
-        verbose_name='Характеристики',
+        PCSpec, on_delete=models.PROTECT, related_name='pcs',
+        verbose_name='Характеристики', db_column='ID_характеристики',
     )
-    status = models.CharField(
-        'Статус',
-        max_length=20,
-        choices=STATUS_CHOICES,
-        default=STATUS_FREE,
+    status = MappedChoiceField(
+        'Статус', max_length=30, choices=STATUS_CHOICES, default=STATUS_FREE,
+        db_column='Статус', db_map=PC_STATUS_DB,
     )
 
     class Meta:
+        db_table = 'Игровой_ПК'
         verbose_name = 'Игровой ПК'
         verbose_name_plural = 'Игровые ПК'
         ordering = ['zone__id', 'code']
+        constraints = [
+            models.UniqueConstraint(fields=['zone', 'place_number'], name='unique_place_in_zone'),
+        ]
 
     def __str__(self):
         return f'{self.code} [{self.zone.name}] — {self.get_status_display()}'
 
 
 class Client(models.Model):
-    """Таблица club_client: Персональные данные клиента. При удалении скидки срабатывает SET_NULL."""
-    full_name = models.CharField('ФИО клиента', max_length=150)
-    phone = models.CharField('Телефон', max_length=25, unique=True)
-    email = models.EmailField('Email', blank=True)
-    discount = models.ForeignKey(
-        Discount,
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        related_name='clients',
-        verbose_name='Активная скидка',
+    """Таблица «Клиент»."""
+    id = models.AutoField(primary_key=True, db_column='ID_клиента')
+    last_name = models.CharField('Фамилия', max_length=50, db_column='Фамилия')
+    first_name = models.CharField('Имя', max_length=50, db_column='Имя')
+    patronymic = models.CharField('Отчество', max_length=50, null=True, blank=True, db_column='Отчество')
+    phone = models.CharField(
+        'Телефон', max_length=20, unique=True, db_column='Номер_телефона', validators=[PHONE_VALIDATOR],
+    )
+    email = models.EmailField('Email', blank=True, default='', db_column='Email')
+    pc = models.ForeignKey(
+        GamingPC, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='current_clients', verbose_name='Текущий ПК', db_column='ID_ПК',
     )
 
     class Meta:
+        db_table = 'Клиент'
         verbose_name = 'Клиент'
         verbose_name_plural = 'Клиенты'
 
+    @property
+    def full_name(self):
+        return ' '.join(p for p in (self.last_name, self.first_name, self.patronymic) if p)
+
+    @property
+    def discount(self):
+        try:
+            account = self.account
+        except ObjectDoesNotExist:
+            return None
+        return Discount.for_balance(account.balance)
+
     def get_active_discount_percent(self):
-        if self.discount and self.discount.is_active:
-            return min(self.discount.percent, MAX_DISCOUNT_PERCENT)
-        return 0
+        d = self.discount
+        return min(d.percent, MAX_DISCOUNT_PERCENT) if d else 0
 
     def __str__(self):
         return self.full_name
 
 
 class Account(models.Model):
-    """Таблица club_account: Учётная запись клиента (1 клиент = 1 аккаунт, баланс >= 0)."""
+    """Таблица «Учётная_запись»."""
+    id = models.AutoField(primary_key=True, db_column='ID_аккаунта')
     user = models.OneToOneField(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
-        related_name='client_account',
-        verbose_name='Логин (auth_user)',
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='client_account', verbose_name='Логин (auth_user)', db_column='ID_пользователя',
     )
     client = models.OneToOneField(
-        Client,
-        on_delete=models.CASCADE,
-        related_name='account',
-        verbose_name='Клиент',
+        Client, on_delete=models.CASCADE, related_name='account',
+        verbose_name='Клиент', db_column='ID_клиента',
     )
+    login = models.CharField('Логин', max_length=100, unique=True, db_column='Логин')
+    password_hash = models.CharField('Пароль (хеш)', max_length=255, db_column='Пароль')
     balance = models.DecimalField(
-        'Баланс (₽)',
-        max_digits=10,
-        decimal_places=2,
-        default=Decimal('0.00'),
-        validators=[MinValueValidator(Decimal('0.00'))],
+        'Баланс (₽)', max_digits=10, decimal_places=2, default=Decimal('0.00'),
+        db_column='Баланс', validators=[MinValueValidator(Decimal('0.00'))],
     )
-    created_at = models.DateTimeField('Дата регистрации', auto_now_add=True)
+    created_at = models.DateTimeField('Дата регистрации', auto_now_add=True, db_column='Дата_регистрации')
 
     class Meta:
+        db_table = 'Учётная_запись'
         verbose_name = 'Учётная запись'
         verbose_name_plural = 'Учётные записи'
         constraints = [
-            models.CheckConstraint(
-                condition=Q(balance__gte=0),
-                name='account_balance_non_negative',
-            )
+            models.CheckConstraint(condition=Q(balance__gte=0), name='account_balance_non_negative'),
         ]
+
+    def save(self, *args, **kwargs):
+        if kwargs.get('update_fields') is None and self.user_id:
+            self.login = self.user.username
+            self.password_hash = self.user.password
+        super().save(*args, **kwargs)
 
     def clean(self):
         if self.balance < 0:
             raise ValidationError('Баланс не может уходить в минус.')
 
     def __str__(self):
-        return f'{self.user.username} ({self.client.full_name}) — {self.balance} ₽'
+        return f'{self.login} ({self.client.full_name}) — {self.balance} ₽'
 
 
 class BookingSession(models.Model):
-    """Таблица club_bookingsession: Бронирования и игровые сессии (правило: 1 ПК = 1 активный клиент)."""
+    """Таблица «Сеанс»: бронирования и игровые сессии (1 ПК = 1 активный клиент)."""
     STATUS_BOOKED = 'booked'
     STATUS_ACTIVE = 'active'
     STATUS_COMPLETED = 'completed'
@@ -220,35 +327,33 @@ class BookingSession(models.Model):
         (STATUS_CANCELLED, 'Отменена'),
     ]
 
+    id = models.AutoField(primary_key=True, db_column='ID_сеанса')
     pc = models.ForeignKey(
-        GamingPC,
-        on_delete=models.PROTECT,
-        related_name='sessions',
-        verbose_name='Игровой ПК',
+        GamingPC, on_delete=models.PROTECT, related_name='sessions',
+        verbose_name='Игровой ПК', db_column='ID_ПК',
     )
     account = models.ForeignKey(
-        Account,
-        on_delete=models.CASCADE,
-        related_name='sessions',
-        verbose_name='Учётная запись',
+        Account, on_delete=models.CASCADE, related_name='sessions',
+        verbose_name='Учётная запись', db_column='ID_аккаунта',
     )
     hours = models.PositiveSmallIntegerField(
-        'Часов',
-        validators=[MinValueValidator(1), MaxValueValidator(12)],
+        'Часов', db_column='Часы', validators=[MinValueValidator(1), MaxValueValidator(12)],
     )
-    applied_discount = models.PositiveSmallIntegerField('Применённая скидка (%)', default=0)
+    applied_discount = models.PositiveSmallIntegerField('Применённая скидка (%)', default=0, db_column='Скидка')
     total_price = models.DecimalField(
-        'Итоговая сумма (₽)',
-        max_digits=10,
-        decimal_places=2,
+        'Итоговая сумма (₽)', max_digits=10, decimal_places=2, db_column='Итоговая_сумма',
         validators=[MinValueValidator(Decimal('0.00'))],
     )
-    status = models.CharField('Статус', max_length=20, choices=STATUS_CHOICES, default=STATUS_BOOKED)
-    created_at = models.DateTimeField('Создано', auto_now_add=True)
-    started_at = models.DateTimeField('Начало сессии', null=True, blank=True)
-    ended_at = models.DateTimeField('Окончание сессии', null=True, blank=True)
+    status = MappedChoiceField(
+        'Статус', max_length=30, choices=STATUS_CHOICES, default=STATUS_BOOKED,
+        db_column='Статус', db_map=SESSION_STATUS_DB,
+    )
+    created_at = models.DateTimeField('Создано', auto_now_add=True, db_column='Создано')
+    started_at = models.DateTimeField('Начало сессии', null=True, blank=True, db_column='Начало')
+    ended_at = models.DateTimeField('Окончание сессии', null=True, blank=True, db_column='Окончание')
 
     class Meta:
+        db_table = 'Сеанс'
         verbose_name = 'Бронирование / Сессия'
         verbose_name_plural = 'Бронирования и сессии'
         ordering = ['-created_at']

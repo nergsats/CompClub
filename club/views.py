@@ -20,6 +20,8 @@ from .models import (
     GamingPC,
     GamingZone,
     MAX_DISCOUNT_PERCENT,
+    normalize_phone,
+    split_full_name,
 )
 
 
@@ -38,7 +40,7 @@ def _get_role(user):
 def index(request):
     """Главная страница: интерактивная карта клуба, зоны, ПК и скидки."""
     zones = GamingZone.objects.select_related('administrator').prefetch_related('pcs__spec').all()
-    discounts = Discount.objects.filter(is_active=True)
+    discounts = Discount.objects.all()
     return render(request, 'club/index.html', {
         'zones': zones,
         'discounts': discounts,
@@ -72,8 +74,9 @@ def register_view(request):
     Регистрация клиента в одной атомарной транзакции.
     Создаёт 3 связанные записи в БД:
       1) auth_user (логин + хеш пароля PBKDF2-SHA256)
-      2) club_client (ФИО, телефон, email, стартовая скидка)
-      3) club_account (связь 1-к-1 с клиентом и пользователем, баланс 500 ₽)
+      2) Клиент (ФИО, телефон, email)
+      3) Учётная_запись (связь 1-к-1 с клиентом и пользователем, баланс 500 ₽)
+    Скидка определяется автоматически по балансу (таблица Скидки).
     """
     if request.user.is_authenticated:
         return redirect('club:index')
@@ -82,11 +85,17 @@ def register_view(request):
         username = request.POST.get('username', '').strip()
         password = request.POST.get('password', '').strip()
         full_name = request.POST.get('full_name', '').strip()
-        phone = request.POST.get('phone', '').strip()
+        phone_raw = request.POST.get('phone', '').strip()
         email = request.POST.get('email', '').strip()
+        phone = normalize_phone(phone_raw)
+        name_parts = split_full_name(full_name)
 
-        if not all([username, password, full_name, phone]):
+        if not all([username, password, full_name, phone_raw]):
             messages.error(request, 'Заполните все обязательные поля.')
+        elif name_parts is None:
+            messages.error(request, 'Введите ФИО кириллицей: фамилия и имя обязательны, например «Иванов Иван Иванович».')
+        elif phone is None:
+            messages.error(request, 'Телефон должен содержать 10 цифр, например +7 900 000-00-00.')
         elif len(password) < 4:
             messages.error(request, 'Пароль должен содержать минимум 4 символа.')
         elif User.objects.filter(username=username).exists():
@@ -97,12 +106,13 @@ def register_view(request):
             try:
                 with transaction.atomic():
                     user = User.objects.create_user(username=username, password=password, email=email)
-                    welcome_discount = Discount.objects.filter(is_active=True).order_by('percent').first()
+                    last_name, first_name, patronymic = name_parts
                     client = Client.objects.create(
-                        full_name=full_name,
+                        last_name=last_name,
+                        first_name=first_name,
+                        patronymic=patronymic,
                         phone=phone,
                         email=email,
-                        discount=welcome_discount,
                     )
                     Account.objects.create(user=user, client=client, balance=Decimal('500.00'))
             except IntegrityError:
@@ -538,29 +548,25 @@ def api_owner_update_zone(request):
 @login_required
 @require_POST
 def api_owner_update_discount(request):
-    """Владелец создаёт или обновляет скидку (соблюдая лимит 30%)."""
+    """Владелец создаёт или обновляет ступень скидки (порог баланса -> процент, лимит 30%)."""
     if _get_role(request.user) != 'owner':
         return JsonResponse({'ok': False, 'error': 'Только для владельца.'}, status=403)
 
-    name = request.POST.get('name', '').strip()
-    description = request.POST.get('description', '').strip()
     try:
+        balance = Decimal(request.POST.get('balance', '').replace(',', '.'))
         percent = int(request.POST.get('percent', '0'))
-    except ValueError:
-        messages.error(request, 'Процент скидки должен быть целым числом.')
+    except (InvalidOperation, ValueError):
+        messages.error(request, 'Укажите порог баланса числом и процент целым числом.')
+        return redirect('club:owner_panel')
+
+    if balance < 0:
+        messages.error(request, 'Порог баланса не может быть отрицательным.')
         return redirect('club:owner_panel')
 
     if percent < 0 or percent > MAX_DISCOUNT_PERCENT:
         messages.error(request, f'Нарушение бизнес-правила: скидка не может превышать {MAX_DISCOUNT_PERCENT}%.')
         return redirect('club:owner_panel')
 
-    if not name:
-        messages.error(request, 'Укажите название скидки.')
-        return redirect('club:owner_panel')
-
-    Discount.objects.update_or_create(
-        name=name,
-        defaults={'percent': percent, 'description': description, 'is_active': True},
-    )
-    messages.success(request, f'Скидка «{name}» (-{percent}%) сохранена.')
+    Discount.objects.update_or_create(balance=balance, defaults={'percent': percent})
+    messages.success(request, f'Ступень «от {balance:.0f} ₽ — {percent}%» сохранена.')
     return redirect('club:owner_panel')
