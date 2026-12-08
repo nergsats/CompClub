@@ -5,7 +5,6 @@
 <div class="max-w-md mx-auto">
     <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-8 shadow-2xl">
         <h1 class="text-2xl font-bold text-white mb-1">Вход в CompClub</h1>
-        <p class="text-sm text-slate-400 mb-6">Авторизация по таблице <code class="text-cyan-300">auth_user</code> с проверкой роли.</p>
 
         <form method="post" id="login-form" class="space-y-4">
             {% csrf_token %}
@@ -23,7 +22,7 @@
         </form>
 
         <div class="mt-6 pt-6 border-t border-slate-800">
-            <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">Быстрый демо-вход (если запущен seed_data)</div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">Быстрый демо-вход</div>
             <div class="grid grid-cols-2 gap-2 text-xs">
                 <button type="button" onclick="quickLogin('player1', 'player123')" class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/20 transition font-medium">
                     Клиент (player1)
