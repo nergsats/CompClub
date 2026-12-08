@@ -131,7 +131,7 @@ python manage.py test
 
 ```
 club/               приложение: модели, представления, админка, тесты
-  management/commands/seed_data.py   демо-данные
+management/commands/seed_data.py               демо-данные
 compclub/           настройки проекта
 templates/          шаблоны страниц
 static/             стили
