@@ -132,10 +132,10 @@ python manage.py test
 ```
 club/               приложение: модели, представления, админка, тесты
 management/commands/seed_data.py               демо-данные
-compclub/           настройки проекта
+comp/club/           настройки проекта
 templates/          шаблоны страниц
 static/             стили
-sql/                SQL-скрипты базы данных
+clubsql/                SQL-скрипты базы данных
 data.json           готовый набор данных для loaddata
 ```
 
